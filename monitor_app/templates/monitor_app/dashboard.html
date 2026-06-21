@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Scooter Control</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">Scooter Control</a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="/">Dashboard</a>
+                <a class="nav-link" href="/detecciones/">Detecciones</a>
+                <a class="nav-link" href="/alertas/">Alertas</a>
+                <a class="nav-link" href="/zonas/">Zonas</a>
+                <span class="nav-link text-light">{{ user.nombre }}</span>
+                <a class="nav-link text-danger" href="/logout/">Salir</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <h4>Dashboard</h4>
+        <div class="row mt-3">
+            <div class="col-md-3 mb-3">
+                <div class="card text-bg-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ total }}</h5>
+                        <small>Total Detecciones</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-bg-info">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ ultimas_24h }}</h5>
+                        <small>Últimas 24h</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-bg-success">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ vel_prom }} km/h</h5>
+                        <small>Velocidad Promedio</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 mb-3">
+                <div class="card text-bg-danger">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ alertas }}</h5>
+                        <small>Alertas</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8 mb-3">
+                <div class="card">
+                    <div class="card-header">Detecciones (7 días)</div>
+                    <div class="card-body">
+                        <canvas id="chart7d" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-header">Por Zona (24h)</div>
+                    <div class="card-body p-0">
+                        <table class="table table-sm mb-0">
+                            {% for z in por_zona %}
+                            <tr><td>{{ z.zona }}</td><td class="text-end">{{ z.conteo }}</td></tr>
+                            {% empty %}
+                            <tr><td class="text-muted">Sin datos</td></tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">Alertas Recientes</div>
+            <div class="card-body">
+                {% for a in alertas_recientes %}
+                <div class="alert alert-warning py-2 mb-1">{{ a.descripcion }}</div>
+                {% empty %}
+                <p class="text-muted mb-0">Sin alertas</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const data = {{ chart_data|safe }};
+        if (data.length) {
+            new Chart(document.getElementById("chart7d"), {
+                type: "bar",
+                data: {
+                    labels: data.map(d => d.dia.slice(5)),
+                    datasets: [
+                        { label: "Detecciones", data: data.map(d => d.conteo), backgroundColor: "#0d6efd" },
+                        { label: "Vel. Prom (km/h)", data: data.map(d => d.vel_prom), backgroundColor: "#198754", yAxisID: "y1" }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: "top" } },
+                    scales: { y1: { position: "right", grid: { drawOnChartArea: false } } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scooter Control - Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+.nav { background: #1e293b; padding: 16px 32px; display: flex; align-items: center; gap: 32px; border-bottom: 1px solid #334155; }
+.nav h1 { font-size: 20px; font-weight: 700; background: linear-gradient(135deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.nav a { color: #94a3b8; text-decoration: none; font-size: 14px; padding: 6px 14px; border-radius: 8px; transition: .2s; }
+.nav a:hover, .nav a.active { background: #334155; color: #fff; }
+.container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.card { background: #1e293b; border-radius: 12px; padding: 20px; border: 1px solid #334155; }
+.card .label { font-size: 13px; color: #64748b; margin-bottom: 6px; }
+.card .value { font-size: 32px; font-weight: 700; }
+.card .value.blue { color: #38bdf8; }
+.card .value.green { color: #4ade80; }
+.card .value.red { color: #f87171; }
+.card .value.yellow { color: #fbbf24; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+@media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+.panel { background: #1e293b; border-radius: 12px; padding: 20px; border: 1px solid #334155; }
+.panel h2 { font-size: 16px; margin-bottom: 16px; color: #94a3b8; }
+canvas { max-height: 280px; width: 100% !important; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th { text-align: left; padding: 10px 12px; color: #64748b; font-weight: 600; border-bottom: 1px solid #334155; }
+td { padding: 10px 12px; border-bottom: 1px solid #1e293b; }
+tr:hover { background: #0f172a; }
+.badge { padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+.badge.red { background: rgba(248,113,113,.15); color: #f87171; }
+.badge.green { background: rgba(74,222,128,.15); color: #4ade80; }
+.badge.yellow { background: rgba(251,191,36,.15); color: #fbbf24; }
+.tab-bar { display: flex; gap: 4px; margin-bottom: 24px; background: #1e293b; border-radius: 12px; padding: 4px; border: 1px solid #334155; }
+.tab-btn { flex: 1; padding: 10px; text-align: center; border: none; background: transparent; color: #64748b; border-radius: 8px; cursor: pointer; font-size: 13px; transition: .2s; }
+.tab-btn.active { background: #334155; color: #fff; }
+.tab-btn:hover { color: #fff; }
+.page { display: none; }
+.page.active { display: block; }
+.zonas-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 12px; }
+.zona-card { background: #0f172a; border-radius: 10px; padding: 16px; border: 1px solid #334155; }
+.zona-card h3 { font-size: 15px; margin-bottom: 4px; }
+.zona-card p { font-size: 12px; color: #64748b; }
+.alert-pulse { animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .6; } }
+</style>
+</head>
+<body>
+<nav class="nav">
+  <h1>🛴 SCOOTER CONTROL</h1>
+  <a href="#" class="active" onclick="switchTab('dashboard')">Dashboard</a>
+  <a href="#" onclick="switchTab('detecciones')">Detecciones</a>
+  <a href="#" onclick="switchTab('alertas')">Alertas</a>
+  <a href="#" onclick="switchTab('zonas')">Zonas</a>
+  <span style="flex:1"></span>
+  <span style="font-size:12px;color:#64748b" id="statusBadge"></span>
+</nav>
+<div class="container">
+  <div class="tab-bar" id="tabBar">
+    <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+    <button class="tab-btn" onclick="switchTab('detecciones')">📋 Detecciones</button>
+    <button class="tab-btn" onclick="switchTab('alertas')">🚨 Alertas</button>
+    <button class="tab-btn" onclick="switchTab('zonas')">📍 Zonas</button>
+  </div>
+
+  <div class="page active" id="page-dashboard">
+    <div class="cards" id="dashboardCards"></div>
+    <div class="grid-2">
+      <div class="panel"><h2>Detecciones por hora</h2><canvas id="chartHora"></canvas></div>
+      <div class="panel"><h2>Velocidad promedio</h2><canvas id="chartVel"></canvas></div>
+    </div>
+    <div class="panel"><h2>Últimas detecciones</h2><div id="ultimasTable"></div></div>
+  </div>
+
+  <div class="page" id="page-detecciones">
+    <div class="panel" style="overflow-x:auto"><h2>Todas las detecciones</h2><div id="deteccionesTable"></div></div>
+  </div>
+
+  <div class="page" id="page-alertas">
+    <div class="panel" style="overflow-x:auto"><h2>Alertas de velocidad</h2><div id="alertasTable"></div></div>
+  </div>
+
+  <div class="page" id="page-zonas">
+    <div class="zonas-grid" id="zonasGrid"></div>
+  </div>
+</div>
+
+<script>
+const API = '';
+
+function $(id) { return document.getElementById(id); }
+let charts = {};
+
+async function fetchAPI(endpoint) {
+  const res = await fetch(API + endpoint);
+  return res.json();
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav a').forEach(a => a.classList.remove('active'));
+  $('page-' + tab).classList.add('active');
+  document.querySelector(`.tab-btn[onclick*="${tab}"]`)?.classList.add('active');
+  document.querySelector(`.nav a[onclick*="${tab}"]`)?.classList.add('active');
+}
+
+function badge(valor, type) {
+  if (type === 'velocidad') return valor > 25 ? `<span class="badge red">${valor} km/h</span>` : `<span class="badge green">${valor} km/h</span>`;
+  if (type === 'alerta') return valor === 'exceso_velocidad' ? `<span class="badge red alert-pulse">🚨 Exceso velocidad</span>` : `<span class="badge yellow">${valor}</span>`;
+  return valor;
+}
+
+function timeAgo(d) {
+  const s = Math.floor((new Date() - new Date(d)) / 1000);
+  if (s < 60) return 'hace ' + s + 's';
+  const m = Math.floor(s / 60);
+  if (m < 60) return 'hace ' + m + 'm';
+  const h = Math.floor(m / 60);
+  return 'hace ' + h + 'h';
+}
+
+async function loadDashboard() {
+  try {
+    const d = await fetchAPI('/api/dashboard');
+    $('statusBadge').textContent = '🟢 En vivo';
+    
+    $('dashboardCards').innerHTML = `
+      <div class="card"><div class="label">Total detecciones</div><div class="value blue">${d.total_detecciones || 0}</div></div>
+      <div class="card"><div class="label">Alertas activas</div><div class="value red">${d.alertas_activas || 0}</div></div>
+      <div class="card"><div class="label">Velocidad promedio</div><div class="value yellow">${d.velocidad_promedio || 0} km/h</div></div>
+      <div class="card"><div class="label">Zonas monitoreadas</div><div class="value green">${d.total_zonas || 0}</div></div>
+    `;
+
+    if (d.detecciones_hora && d.detecciones_hora.length) {
+      const ctx = $('chartHora').getContext('2d');
+      if (charts.hora) charts.hora.destroy();
+      charts.hora = new Chart(ctx, {
+        type: 'bar',
+        data: { labels: d.detecciones_hora.map(h => h.hora), datasets: [{ label: 'Detecciones', data: d.detecciones_hora.map(h => h.total), backgroundColor: '#38bdf8', borderRadius: 4 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#334155' } }, x: { grid: { display: false } } } }
+      });
+    }
+
+    if (d.ultimas_detecciones) {
+      $('ultimasTable').innerHTML = `<table><tr><th>ID</th><th>Velocidad</th><th>Zona</th><th>Hace</th></tr>
+        ${d.ultimas_detecciones.slice(0,5).map(det => `<tr><td>#${det.id}</td><td>${badge(det.velocidad, 'velocidad')}</td><td>${det.zona_nombre || '-'}</td><td>${timeAgo(det.fecha_deteccion)}</td></tr>`).join('')}</table>`;
+    }
+
+    if (d.ultimas_detecciones && d.ultimas_detecciones.length) {
+      const ctx2 = $('chartVel').getContext('2d');
+      if (charts.vel) charts.vel.destroy();
+      const last20 = d.ultimas_detecciones.slice(-20);
+      charts.vel = new Chart(ctx2, {
+        type: 'line',
+        data: { labels: last20.map((_, i) => i + 1), datasets: [{ label: 'km/h', data: last20.map(det => det.velocidad), borderColor: '#4ade80', backgroundColor: 'rgba(74,222,128,.1)', fill: true, tension: .3, pointRadius: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#334155' } }, x: { grid: { display: false } } } }
+      });
+    }
+  } catch(e) {
+    $('statusBadge').textContent = '🔴 Sin conexión';
+  }
+}
+
+async function loadDetecciones() {
+  try {
+    const data = await fetchAPI('/api/detecciones');
+    const list = Array.isArray(data) ? data : (data.results || []);
+    $('deteccionesTable').innerHTML = `<table><tr><th>ID</th><th>Velocidad</th><th>Zona</th><th>Coords</th><th>Fecha</th></tr>
+      ${list.map(d => `<tr><td>#${d.id}</td><td>${badge(d.velocidad, 'velocidad')}</td><td>${d.zona_nombre || '-'}</td><td>${d.latitud || '-'}, ${d.longitud || '-'}</td><td>${timeAgo(d.fecha_deteccion)}</td></tr>`).join('')}</table>`;
+  } catch(e) { $('deteccionesTable').innerHTML = '<p>Error cargando datos</p>'; }
+}
+
+async function loadAlertas() {
+  try {
+    const data = await fetchAPI('/api/alertas');
+    const list = Array.isArray(data) ? data : (data.results || []);
+    $('alertasTable').innerHTML = `<table><tr><th>ID</th><th>Tipo</th><th>Mensaje</th><th>Zona</th><th>Fecha</th></tr>
+      ${list.map(a => `<tr><td>#${a.id}</td><td>${badge(a.tipo_evento, 'alerta')}</td><td>${a.mensaje || '-'}</td><td>${a.zona_nombre || '-'}</td><td>${timeAgo(a.fecha_evento)}</td></tr>`).join('')}</table>`;
+  } catch(e) { $('alertasTable').innerHTML = '<p>Error cargando datos</p>'; }
+}
+
+async function loadZonas() {
+  try {
+    const data = await fetchAPI('/api/zonas');
+    const list = Array.isArray(data) ? data : (data.results || []);
+    $('zonasGrid').innerHTML = list.map(z => `
+      <div class="zona-card">
+        <h3>📍 ${z.nombre}</h3>
+        <p>${z.descripcion || ''}</p>
+        <p style="margin-top:8px;font-size:11px;color:#475569">${z.comuna || ''} · ${z.lat}, ${z.lng}</p>
+      </div>
+    `).join('');
+  } catch(e) { $('zonasGrid').innerHTML = '<p>Error cargando datos</p>'; }
+}
+
+loadDashboard(); loadDetecciones(); loadAlertas(); loadZonas();
+setInterval(loadDashboard, 10000);
+</script>
+</body>
+</html>
