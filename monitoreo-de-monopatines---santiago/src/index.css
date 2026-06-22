@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  
+  /* Premium Soft/Pastel Palette */
+  --color-brand-lemon: #F8FFA1;
+  --color-brand-pink: #F6D5E8;
+  --color-brand-lilac: #A8A3F6;
+  --color-brand-navy: #243168;
+  
+  --color-pastel-lime: #D7E0AB;
+  --color-pastel-coral: #FBC6BE;
+  --color-pastel-peach: #FEE5CF;
+  --color-pastel-sage: #9FC280;
+  --color-pastel-pink: #FADCE4;
+  --color-pastel-periwinkle: #ABB8DB;
+  --color-pastel-lilac: #CFC3FF;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: linear-gradient(135deg, #FFF9FC 0%, #F6D5E8 50%, #F3EEFF 100%);
+  color: #243168;
+  min-height: 100vh;
+  overflow-x: hidden;
+  letter-spacing: -0.01em;
+}
+
+/* Glassmorphism custom premium utilities Style Apple Vision Pro / soft UI */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(25px);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 20px 50px -10px rgba(36, 49, 104, 0.05),
+              0 4px 12px -2px rgba(36, 49, 104, 0.02);
+}
+
+.glass-panel-dark {
+  background: rgba(36, 49, 104, 0.85);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 25px 60px -15px rgba(20, 25, 55, 0.4);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: 0 10px 30px -5px rgba(36, 49, 104, 0.03);
+  transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -10px rgba(168, 163, 246, 0.2), 
+              0 4px 12px -2px rgba(168, 163, 246, 0.05);
+  border-color: rgba(168, 163, 246, 0.4);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* Hide scrollbars but keep functionality */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Animations & micro-glow classes */
+@keyframes soft-pulse {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(168, 163, 246, 0.4); }
+  70% { transform: scale(1.03); box-shadow: 0 0 0 8px rgba(168, 163, 246, 0); }
+  100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(168, 163, 246, 0); }
+}
+
+.glow-btn-active {
+  background: rgba(168, 163, 246, 0.2);
+  border-color: rgba(168, 163, 246, 0.5);
+  box-shadow: 0 0 15px rgba(168, 163, 246, 0.35);
+}
+
+

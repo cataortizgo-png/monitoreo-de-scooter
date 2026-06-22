@@ -1,0 +1,6 @@
+{
+  "name": "Monitoreo de Monopatines - Santiago",
+  "description": "Plataforma premium de monitoreo de monopatines eléctricos en Santiago de Chile con estética futurista de glassmorphism y colores pastel.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
